@@ -1,0 +1,74 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { HEXAGRAMS } from '../src/hexagrams.js';
+import {
+  LINE_TYPES,
+  addLine,
+  buildReading,
+  changedBits,
+  findHexagram,
+  primaryBits,
+  removeLastLine,
+} from '../src/oracle.js';
+
+test('embedded corpus contains 64 complete and unique hexagrams', () => {
+  assert.equal(HEXAGRAMS.length, 64);
+  assert.equal(new Set(HEXAGRAMS.map(item => item.bits.join(''))).size, 64);
+  for (const item of HEXAGRAMS) {
+    assert.equal(item.lines.length, 6);
+    assert.ok(item.guaci);
+    assert.ok(item.tuan);
+    assert.ok(item.xiang);
+    assert.ok(item.lines.every(line => line.text && line.xiang));
+  }
+  assert.deepEqual(HEXAGRAMS.filter(item => item.special).map(item => item.name), ['乾', '坤']);
+});
+
+test('lines are added and removed strictly from the bottom upward', () => {
+  let lines = [];
+  lines = addLine(lines, 'yin');
+  lines = addLine(lines, 'old-yang');
+  assert.deepEqual(lines, ['yin', 'old-yang']);
+  assert.deepEqual(removeLastLine(lines), ['yin']);
+  assert.deepEqual(lines, ['yin', 'old-yang']);
+  assert.throws(() => addLine(Array(6).fill('yang'), 'yin'));
+  assert.throws(() => addLine([], 'unknown'));
+});
+
+test('line types map young and old yin/yang into primary and changed bits', () => {
+  assert.deepEqual(LINE_TYPES.yin, { label: '阴', value: 0, moving: false });
+  assert.deepEqual(LINE_TYPES.yang, { label: '阳', value: 1, moving: false });
+  assert.deepEqual(LINE_TYPES['old-yin'], { label: '老阴', value: 0, moving: true });
+  assert.deepEqual(LINE_TYPES['old-yang'], { label: '老阳', value: 1, moving: true });
+  const lines = ['yin', 'yang', 'old-yin', 'old-yang', 'yin', 'yang'];
+  assert.deepEqual(primaryBits(lines), [0, 1, 0, 1, 0, 1]);
+  assert.deepEqual(changedBits(lines), [0, 1, 1, 0, 0, 1]);
+});
+
+test('known bit patterns resolve to canonical King Wen hexagrams', () => {
+  assert.equal(findHexagram([1, 1, 1, 1, 1, 1]).name, '乾');
+  assert.equal(findHexagram([0, 0, 0, 0, 0, 0]).name, '坤');
+  assert.equal(findHexagram([0, 1, 1, 1, 1, 1]).name, '姤');
+  assert.throws(() => findHexagram([1, 0]));
+});
+
+test('a completed six-line record produces primary, moving lines, and changed hexagram', () => {
+  const reading = buildReading(['old-yang', 'yang', 'yang', 'yang', 'yang', 'yang']);
+  assert.equal(reading.primary.name, '乾');
+  assert.equal(reading.changed.name, '姤');
+  assert.deepEqual(reading.movingPositions, [1]);
+  assert.equal(reading.primary.lines[0].name, '初九');
+  assert.match(reading.primary.guaci, /元亨/);
+});
+
+test('six old yang lines transform 乾 into 坤 while unchanged lines have no changed hexagram', () => {
+  const allMoving = buildReading(Array(6).fill('old-yang'));
+  assert.equal(allMoving.primary.name, '乾');
+  assert.equal(allMoving.changed.name, '坤');
+  assert.deepEqual(allMoving.movingPositions, [1, 2, 3, 4, 5, 6]);
+  const stable = buildReading(Array(6).fill('yang'));
+  assert.equal(stable.primary.name, '乾');
+  assert.equal(stable.changed, null);
+  assert.deepEqual(stable.movingPositions, []);
+  assert.throws(() => buildReading(Array(5).fill('yang')));
+});

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="手动记录六爻，从下往上完成本卦与之卦，并查阅《周易》卦辞、爻辞、彖与象。">
+  <meta name="theme-color" content="#f2eee4">
+  <title>卦笺 · 六爻手记</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="卦笺首页">
+      <span class="brand-mark" aria-hidden="true">易</span>
+      <span><strong>卦笺</strong><small>六爻手记</small></span>
+    </a>
+    <button class="quiet-button" id="helpButton" type="button">使用说明</button>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="pageTitle">
+      <p class="eyebrow">DAILY ORACLE · MANUAL ENTRY</p>
+      <h1 id="pageTitle">从初爻开始，记下今日之卦</h1>
+      <p>只记录，不代起。依次从下往上设置六爻，完成后查阅本卦、动爻与之卦原文。</p>
+    </section>
+
+    <section id="entryView" aria-labelledby="entryTitle">
+      <div class="question-card paper-card">
+        <label for="questionInput" id="entryTitle">今日所问 <span>选填</span></label>
+        <textarea id="questionInput" rows="2" maxlength="240" placeholder="写下一句话，留住此刻所问……"></textarea>
+        <p>内容与当前卦稿仅保存在这个浏览器中。</p>
+      </div>
+
+      <div class="casting-grid">
+        <section class="draft-card paper-card" aria-labelledby="draftTitle">
+          <div class="card-heading">
+            <div>
+              <p class="eyebrow">卦画</p>
+              <h2 id="draftTitle">六爻 · 自下而上</h2>
+            </div>
+            <span class="progress-pill" id="progressText">0 / 6</span>
+          </div>
+          <ol class="line-stack" id="lineStack" aria-label="六爻记录，图中从上爻排列到初爻"></ol>
+          <div class="legend" aria-label="爻的标记说明">
+            <span><i class="moving-dot old-yang-dot">○</i> 老阳</span>
+            <span><i class="moving-dot old-yin-dot">×</i> 老阴</span>
+          </div>
+        </section>
+
+        <section class="picker-card paper-card" aria-labelledby="stepTitle">
+          <p class="eyebrow" id="stepCounter">第 1 步 · 共 6 步</p>
+          <h2 id="stepTitle">设置初爻</h2>
+          <p class="step-hint" id="stepHint">第一爻在最下方。选择后会自动进入下一爻。</p>
+          <div class="line-options" role="group" aria-labelledby="stepTitle">
+            <button type="button" data-line-type="yin">
+              <span class="choice-glyph yin-glyph" aria-hidden="true"><i></i><i></i></span>
+              <span><strong>阴</strong><small>少阴 · 静爻</small></span>
+            </button>
+            <button type="button" data-line-type="yang">
+              <span class="choice-glyph yang-glyph" aria-hidden="true"><i></i></span>
+              <span><strong>阳</strong><small>少阳 · 静爻</small></span>
+            </button>
+            <button type="button" data-line-type="old-yin">
+              <span class="choice-glyph yin-glyph" aria-hidden="true"><i></i><i></i><b>×</b></span>
+              <span><strong>老阴</strong><small>阴动而变阳</small></span>
+            </button>
+            <button type="button" data-line-type="old-yang">
+              <span class="choice-glyph yang-glyph" aria-hidden="true"><i></i><b>○</b></span>
+              <span><strong>老阳</strong><small>阳动而变阴</small></span>
+            </button>
+          </div>
+          <div class="entry-actions">
+            <button class="secondary-button" id="undoButton" type="button" disabled>退回一爻</button>
+            <button class="text-button" id="clearButton" type="button" disabled>清空</button>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="resultView" class="result-view" aria-labelledby="resultTitle" hidden>
+      <div class="result-heading">
+        <div>
+          <p class="eyebrow">卦成</p>
+          <h2 id="resultTitle">今日卦记</h2>
+          <p id="resultQuestion" class="result-question" hidden></p>
+        </div>
+        <div class="result-actions">
+          <button class="secondary-button" id="copyButton" type="button">复制卦记</button>
+          <button class="primary-button" id="newReadingButton" type="button">重新记录</button>
+        </div>
+      </div>
+
+      <div class="hexagram-summary-grid" id="summaryGrid"></div>
+
+      <div class="reading-switch" id="readingSwitch" role="tablist" aria-label="选择本卦或之卦">
+        <button type="button" id="primaryTab" role="tab" aria-selected="true" aria-controls="readingText">本卦原文</button>
+        <button type="button" id="changedTab" role="tab" aria-selected="false" aria-controls="readingText">之卦原文</button>
+      </div>
+      <article class="reading-text paper-card" id="readingText" role="tabpanel" aria-live="polite"></article>
+      <p class="copy-status" id="copyStatus" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <footer>
+    <p>古籍原文取自公有领域《周易》，据<a href="https://zh.wikisource.org/wiki/周易" target="_blank" rel="noreferrer">维基文库</a>整理。</p>
+    <p>无随机起卦 · 无账号 · 无上传</p>
+  </footer>
+
+  <dialog id="helpDialog">
+    <div class="dialog-heading">
+      <div><p class="eyebrow">使用说明</p><h2>如何记录六爻</h2></div>
+      <button class="icon-button" type="button" data-close-dialog aria-label="关闭说明">×</button>
+    </div>
+    <ol>
+      <li>从最下方的初爻开始，依次设置到最上方的上爻。</li>
+      <li><strong>阴、阳</strong>是静爻；<strong>老阴、老阳</strong>是动爻。</li>
+      <li>老阴变阳，老阳变阴；有动爻时会同时生成之卦。</li>
+      <li>第六爻设置后，自动显示卦辞、彖、大象、六条爻辞与小象。</li>
+    </ol>
+    <p>本工具只帮助记录与查阅，不提供随机起卦。</p>
+  </dialog>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
