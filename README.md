@@ -10,7 +10,7 @@ A manual, browser-local notebook for recording six I Ching lines from bottom to 
 - Changes 老阴 to 阳 and 老阳 to 阴 to derive the changed hexagram.
 - Presents 卦辞, 彖, 大象, all six 爻辞, and their 小象.
 - Preserves 用九 and 用六 for 乾 and 坤.
-- Keeps the current draft and optional question in this browser only.
+- Keeps the current six-line draft in this browser only.
 - Copies a complete plain-text record to the clipboard.
 
 There is no random casting, account, backend, analytics, or runtime API.
