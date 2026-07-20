@@ -12,7 +12,6 @@ const POSITION_HINTS = [
   '最后设置上爻，完成全卦。',
 ];
 
-const questionInput = document.querySelector('#questionInput');
 const lineStack = document.querySelector('#lineStack');
 const progressText = document.querySelector('#progressText');
 const stepCounter = document.querySelector('#stepCounter');
@@ -22,7 +21,6 @@ const lineButtons = [...document.querySelectorAll('[data-line-type]')];
 const undoButton = document.querySelector('#undoButton');
 const clearButton = document.querySelector('#clearButton');
 const resultView = document.querySelector('#resultView');
-const resultQuestion = document.querySelector('#resultQuestion');
 const summaryGrid = document.querySelector('#summaryGrid');
 const primaryTab = document.querySelector('#primaryTab');
 const changedTab = document.querySelector('#changedTab');
@@ -30,7 +28,7 @@ const readingText = document.querySelector('#readingText');
 const copyButton = document.querySelector('#copyButton');
 const copyStatus = document.querySelector('#copyStatus');
 const newReadingButton = document.querySelector('#newReadingButton');
-const helpDialog = document.querySelector('#helpDialog');
+
 
 let lines = [];
 let reading = null;
@@ -50,7 +48,6 @@ function loadDraft() {
     const validLines = stored.lines.filter(type => Object.hasOwn(LINE_TYPES, type)).slice(0, 6);
     if (validLines.length !== stored.lines.length) return;
     lines = validLines;
-    questionInput.value = typeof stored.question === 'string' ? stored.question.slice(0, 240) : '';
   } catch {
     // A malformed or blocked local draft must never prevent manual entry.
   }
@@ -58,7 +55,7 @@ function loadDraft() {
 
 function saveDraft() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ lines, question: questionInput.value }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ lines }));
   } catch {
     // The app remains fully usable when storage is unavailable.
   }
@@ -66,7 +63,7 @@ function saveDraft() {
 
 function createLineBar(type, empty = false) {
   const descriptor = type ? LINE_TYPES[type] : null;
-  const bar = make('span', `line-bar ${descriptor?.value === 1 ? 'yang' : 'yin'}`);
+  const bar = make('span', `line-bar ${descriptor?.value === 1 ? 'yang' : 'yin'}${descriptor?.moving ? ' moving' : ''}`);
   bar.setAttribute('aria-hidden', 'true');
   bar.append(make('i'));
   if (!descriptor || descriptor.value === 0) bar.append(make('i'));
@@ -111,7 +108,10 @@ function createMiniDiagram(bits, lineTypes = null) {
     row.append(make('i'));
     if (!bits[index]) row.append(make('i'));
     const descriptor = lineTypes ? LINE_TYPES[lineTypes[index]] : null;
-    if (descriptor?.moving) row.append(make('b', '', descriptor.value === 1 ? '○' : '×'));
+    if (descriptor?.moving) {
+      row.classList.add('moving');
+      row.append(make('b', '', descriptor.value === 1 ? '○' : '×'));
+    }
     diagram.append(row);
   }
   return diagram;
@@ -216,9 +216,6 @@ function renderResult({ scroll = false } = {}) {
     return;
   }
   reading = buildReading(lines);
-  const question = questionInput.value.trim();
-  resultQuestion.hidden = !question;
-  resultQuestion.textContent = question ? `“${question}”` : '';
   changedTab.hidden = !reading.changed;
   renderSummaries();
   renderReadingText(reading.changed && activeText === 'changed' ? 'changed' : 'primary');
@@ -243,7 +240,6 @@ function resetReading() {
   lines = [];
   reading = null;
   activeText = 'primary';
-  questionInput.value = '';
   copyStatus.textContent = '';
   renderAll();
   document.querySelector('[data-line-type="yin"]').focus({ preventScroll: true });
@@ -252,8 +248,6 @@ function resetReading() {
 
 function readingAsText() {
   const blocks = [];
-  const question = questionInput.value.trim();
-  if (question) blocks.push(`今日所问：${question}`);
   blocks.push(`六爻（自下而上）：${reading.lineTypes.map(lineLabel).join('、')}`);
   blocks.push(`本卦：第${reading.primary.id}卦 ${reading.primary.symbol} ${reading.primary.name}（${reading.primary.lower}下${reading.primary.upper}上）`);
   blocks.push(reading.movingPositions.length ? `动爻：${reading.movingPositions.map(position => POSITION_LABELS[position - 1]).join('、')}` : '动爻：无');
@@ -316,14 +310,6 @@ clearButton.addEventListener('click', () => {
   copyStatus.textContent = '';
   renderAll();
 });
-questionInput.addEventListener('input', () => {
-  saveDraft();
-  if (reading) {
-    const question = questionInput.value.trim();
-    resultQuestion.hidden = !question;
-    resultQuestion.textContent = question ? `“${question}”` : '';
-  }
-});
 primaryTab.addEventListener('click', () => renderReadingText('primary'));
 changedTab.addEventListener('click', () => renderReadingText('changed'));
 document.querySelector('#readingSwitch').addEventListener('keydown', event => {
@@ -336,11 +322,6 @@ document.querySelector('#readingSwitch').addEventListener('keydown', event => {
 });
 copyButton.addEventListener('click', copyReading);
 newReadingButton.addEventListener('click', resetReading);
-document.querySelector('#helpButton').addEventListener('click', () => helpDialog.showModal());
-document.querySelector('[data-close-dialog]').addEventListener('click', () => helpDialog.close());
-helpDialog.addEventListener('click', event => {
-  if (event.target === helpDialog) helpDialog.close();
-});
 
 loadDraft();
 renderDraft();
