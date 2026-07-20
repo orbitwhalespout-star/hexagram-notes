@@ -5,6 +5,7 @@ import {
   LINE_TYPES,
   addLine,
   buildReading,
+  canonicalLineName,
   changedBits,
   findHexagram,
   primaryBits,
@@ -43,6 +44,18 @@ test('line types map young and old yin/yang into primary and changed bits', () =
   const lines = ['yin', 'yang', 'old-yin', 'old-yang', 'yin', 'yang'];
   assert.deepEqual(primaryBits(lines), [0, 1, 0, 1, 0, 1]);
   assert.deepEqual(changedBits(lines), [0, 1, 1, 0, 0, 1]);
+});
+
+test('canonical line names combine position and yin-yang polarity', () => {
+  assert.equal(canonicalLineName(1, 'yang'), '初九');
+  assert.equal(canonicalLineName(1, 'old-yin'), '初六');
+  assert.equal(canonicalLineName(2, 'yin'), '六二');
+  assert.equal(canonicalLineName(3, 'old-yang'), '九三');
+  assert.equal(canonicalLineName(4, 'old-yin'), '六四');
+  assert.equal(canonicalLineName(5, 'yang'), '九五');
+  assert.equal(canonicalLineName(6, 'yin'), '上六');
+  assert.throws(() => canonicalLineName(0, 'yang'));
+  assert.throws(() => canonicalLineName(7, 'yin'));
 });
 
 test('known bit patterns resolve to canonical King Wen hexagrams', () => {

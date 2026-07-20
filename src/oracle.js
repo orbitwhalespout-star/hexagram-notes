@@ -72,6 +72,17 @@ export function buildReading(lines) {
   };
 }
 
+export function canonicalLineName(position, type) {
+  if (!Number.isInteger(position) || position < 1 || position > 6) {
+    throw new RangeError('Line position must be an integer from 1 through 6.');
+  }
+  assertLineType(type);
+  const polarity = LINE_TYPES[type].value === 1 ? '九' : '六';
+  if (position === 1) return `初${polarity}`;
+  if (position === 6) return `上${polarity}`;
+  return `${polarity}${['', '', '二', '三', '四', '五'][position]}`;
+}
+
 export function lineLabel(type) {
   assertLineType(type);
   return LINE_TYPES[type].label;
