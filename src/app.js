@@ -1,4 +1,4 @@
-import { addLine, buildReading, LINE_TYPES, lineLabel, removeLastLine } from './oracle.js';
+import { addLine, buildReading, canonicalLineName, LINE_TYPES, lineLabel, removeLastLine } from './oracle.js';
 
 const STORAGE_KEY = 'hexagram-notes-draft-v1';
 const SCROLL_BEHAVIOR = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
@@ -11,6 +11,16 @@ const POSITION_HINTS = [
   '第五爻居上卦之中。',
   '最后设置上爻，完成全卦。',
 ];
+const TRIGRAM_DETAILS = Object.freeze({
+  乾: { symbol: '☰', image: '天' },
+  兌: { symbol: '☱', image: '泽' },
+  離: { symbol: '☲', image: '火' },
+  震: { symbol: '☳', image: '雷' },
+  巽: { symbol: '☴', image: '风' },
+  坎: { symbol: '☵', image: '水' },
+  艮: { symbol: '☶', image: '山' },
+  坤: { symbol: '☷', image: '地' },
+});
 
 const lineStack = document.querySelector('#lineStack');
 const progressText = document.querySelector('#progressText');
@@ -80,11 +90,9 @@ function renderDraft() {
     const current = lines.length === index && lines.length < 6;
     const item = make('li', `line-slot ${type ? 'filled' : 'empty'}${current ? ' current' : ''}`);
     if (current) item.setAttribute('aria-current', 'step');
-    item.append(
-      make('span', 'position-label', POSITION_LABELS[index]),
-      createLineBar(type, !type),
-      make('span', 'line-name', type ? lineLabel(type) : current ? '待设置' : '待定'),
-    );
+    const designation = type ? canonicalLineName(position, type) : POSITION_LABELS[index];
+    item.setAttribute('aria-label', type ? `${designation}${LINE_TYPES[type].moving ? '，动爻' : ''}` : designation);
+    item.append(make('span', 'line-designation', designation), createLineBar(type, !type));
     slots.push(item);
   }
   lineStack.replaceChildren(...slots);
@@ -117,6 +125,17 @@ function createMiniDiagram(bits, lineTypes = null) {
   return diagram;
 }
 
+function createTrigramNotes(hexagram) {
+  const notes = make('div', 'trigram-notes');
+  for (const [label, name] of [['上卦', hexagram.upper], ['下卦', hexagram.lower]]) {
+    const detail = TRIGRAM_DETAILS[name];
+    const note = make('div', 'trigram-note');
+    note.append(make('span', '', label), make('strong', '', `${detail.symbol} ${name} · ${detail.image}`));
+    notes.append(note);
+  }
+  return notes;
+}
+
 function createSummaryCard(hexagram, kind, lineTypes = null) {
   const changed = kind === 'changed';
   const card = make('article', `summary-card${changed ? ' changed' : ''}`);
@@ -125,10 +144,11 @@ function createSummaryCard(hexagram, kind, lineTypes = null) {
   title.append(
     make('p', 'summary-label', changed ? '之卦 · CHANGED' : '本卦 · PRIMARY'),
     make('h3', '', `第 ${hexagram.id} 卦 · ${hexagram.name}`),
-    make('p', 'trigrams', `${hexagram.lower}下 ${hexagram.upper}上`),
   );
   top.append(title, make('span', 'hex-symbol', hexagram.symbol));
-  card.append(top, createMiniDiagram(hexagram.bits, lineTypes));
+  const body = make('div', 'summary-body');
+  body.append(createMiniDiagram(hexagram.bits, lineTypes), createTrigramNotes(hexagram));
+  card.append(top, body);
 
   let note = '六爻皆静，本卦无变。';
   if (changed) note = '老阴变阳，老阳变阴。';
