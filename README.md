@@ -8,14 +8,14 @@ A manual, browser-local notebook for recording six I Ching lines from bottom to 
 - Enforces bottom-up entry from 初爻 through 上爻.
 - Resolves the completed primary hexagram in King Wen order.
 - Changes 老阴 to 阳 and 老阳 to 阴 to derive the changed hexagram.
-- Presents 卦辞, 彖, 大象, all six 爻辞, and their 小象.
+- Presents 卦辞, 彖, 大象, all six 爻辞, and their 小象 in Chinese or English.
 - Preserves 用九 and 用六 for 乾 and 坤.
 - Keeps the current six-line draft in this browser only.
 - Copies a complete plain-text record to the clipboard.
 
 There is no random casting, account, backend, analytics, or runtime API.
 
-## Classical corpus
+## Classical corpora
 
 The embedded corpus was generated from the 64 public-domain 《周易》 pages on [Chinese Wikisource](https://zh.wikisource.org/wiki/周易). The build script validates:
 
@@ -26,12 +26,15 @@ The embedded corpus was generated from the 64 public-domain 《周易》 pages o
 
 The original classical text is public domain. The app keeps it in traditional characters to avoid destructive conversion of canonical names such as 乾.
 
+The English toggle uses James Legge's public-domain 1882 translation, *The Yî King*, digitized by the [Internet Sacred Text Archive](https://sacred-texts.com/ich/ic.htm). Its digital transcription is used under the archive's notice permitting non-commercial use with attribution retained. A compressed, SHA-256-verified source snapshot is pinned under `scripts/sources/` so rebuilding is deterministic and offline. The English builder joins Legge's main Text with Appendix I (Commentary on the Judgment) and Appendix II (Great Image and line Images), excludes editorial footnotes, and fails unless all 64/384 records align by King Wen number. Source attribution and per-hexagram links are retained.
+
 To rebuild the corpus:
 
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r scripts/requirements.txt
 .venv/bin/python scripts/build_corpus.py
+.venv/bin/python scripts/build_english_corpus.py
 npm run check:corpus
 ```
 
@@ -52,4 +55,4 @@ This is a static HTML/CSS/JavaScript app with no runtime dependencies.
 
 ## License
 
-Application code is available under the MIT License. The embedded classical 《周易》 text is public domain; source links are retained in each record and shown in the interface.
+Application code is available under the MIT License. The embedded classical 《周易》 text and Legge's 1882 translation are public domain. The pinned Sacred Texts snapshot and generated English corpus files are not covered by the code's MIT license; they retain the Internet Sacred Text Archive's non-commercial-use and attribution notice.
