@@ -50,7 +50,7 @@
               <span><strong>阳</strong><small>少阳 · 静爻</small></span>
             </button>
             <button type="button" data-line-type="old-yin">
-              <span class="choice-glyph yin-glyph moving-glyph" aria-hidden="true"><i></i><i></i><b>×</b></span>
+              <span class="choice-glyph yin-glyph moving-glyph" aria-hidden="true"><i></i><i></i><b>○</b></span>
               <span><strong>老阴</strong><small>阴动而变阳</small></span>
             </button>
             <button type="button" data-line-type="old-yang">
@@ -80,9 +80,15 @@
 
       <div class="hexagram-summary-grid" id="summaryGrid"></div>
 
-      <div class="reading-switch" id="readingSwitch" role="tablist" aria-label="选择本卦或之卦">
-        <button type="button" id="primaryTab" role="tab" aria-selected="true" aria-controls="readingText">本卦原文</button>
-        <button type="button" id="changedTab" role="tab" aria-selected="false" aria-controls="readingText">之卦原文</button>
+      <div class="reading-toolbar">
+        <div class="reading-switch" id="readingSwitch" role="tablist" aria-label="选择本卦或之卦">
+          <button type="button" id="primaryTab" role="tab" aria-selected="true" aria-controls="readingText">本卦原文</button>
+          <button type="button" id="changedTab" role="tab" aria-selected="false" aria-controls="readingText">之卦原文</button>
+        </div>
+        <div class="language-switch" role="group" aria-label="切换经典文本语言">
+          <button type="button" id="chineseButton" aria-pressed="true">中文</button>
+          <button type="button" id="englishButton" aria-pressed="false">English</button>
+        </div>
       </div>
       <article class="reading-text paper-card" id="readingText" role="tabpanel" aria-live="polite"></article>
       <p class="copy-status" id="copyStatus" role="status" aria-live="polite"></p>
@@ -90,7 +96,7 @@
   </main>
 
   <footer>
-    <p>古籍原文取自公有领域《周易》，据<a href="https://zh.wikisource.org/wiki/周易" target="_blank" rel="noreferrer">维基文库</a>整理。</p>
+    <p>中文原文据<a href="https://zh.wikisource.org/wiki/周易" target="_blank" rel="noreferrer">维基文库《周易》</a>整理；英译采用 James Legge 1882 年公有领域<a href="https://sacred-texts.com/ich/ic.htm" target="_blank" rel="noreferrer">《Yî King》</a>，数字文本按原站说明用于非商业用途并保留出处。</p>
     <p>无随机起卦 · 无账号 · 无上传</p>
   </footer>
 

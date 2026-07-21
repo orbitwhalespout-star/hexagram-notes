@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { HEXAGRAMS } from '../src/hexagrams.js';
+import { HEXAGRAMS_EN } from '../src/hexagrams-en.js';
 import {
   LINE_TYPES,
   addLine,
@@ -84,4 +85,23 @@ test('six old yang lines transform 乾 into 坤 while unchanged lines have no ch
   assert.equal(stable.changed, null);
   assert.deepEqual(stable.movingPositions, []);
   assert.throws(() => buildReading(Array(5).fill('yang')));
+});
+
+test('English Legge corpus is complete and aligned to all 64 King Wen records', () => {
+  const expectedTitles = 'Khien|Khwän|Kun|Mäng|Hsü|Sung|Sze|Pî|Hsiâo Khû|Lî|Thâi|Phî|Thung Zän|Tâ Yû|Khien|Yü|Sui|Kû|Lin|Kwân|Shih Ho|Pî|Po|Fû|Wû Wang|Tâ Khû|Î|Tâ Kwo|Khan|Lî|Hsien|Häng|Thun|Tâ Kwang|Žin|Ming Î|Kiâ Zän|Khwei|Kien|Kieh|Sun|Yî|Kwâi|Kâu|Žhui|Shäng|Khwän|Žing|Ko|Ting|Kän|Kän|Kien|Kwei Mei|Fäng|Lü|Sun|Tui|Hwân|Kieh|Kung Fû|Hsiâo Kwo|Kî Žî|Wei Žî'.split('|');
+  assert.equal(HEXAGRAMS_EN.length, 64);
+  assert.deepEqual(HEXAGRAMS_EN.map(hexagram => hexagram.title), expectedTitles);
+  for (const [index, hexagram] of HEXAGRAMS_EN.entries()) {
+    assert.equal(hexagram.id, index + 1);
+    assert.equal(hexagram.lines.length, 6);
+    assert.ok(hexagram.title && hexagram.guaci && hexagram.tuan && hexagram.xiang && hexagram.source);
+    assert.deepEqual(hexagram.lines.map(line => line.position), [1, 2, 3, 4, 5, 6]);
+    const textFields = [hexagram.guaci, hexagram.tuan, hexagram.xiang,
+      ...hexagram.lines.flatMap(line => [line.text, line.xiang]),
+      ...(hexagram.special ? [hexagram.special.text, hexagram.special.xiang] : [])];
+    assert.ok(textFields.every(value => value && !/[{}]|paragraph continues|Footnotes/.test(value)));
+    assert.ok(hexagram.tuan.length < 1500);
+    assert.ok(hexagram.lines.every(line => line.text.length < 1000 && line.xiang.length < 1000));
+  }
+  assert.deepEqual(HEXAGRAMS_EN.filter(hexagram => hexagram.special).map(hexagram => hexagram.id), [1, 2]);
 });

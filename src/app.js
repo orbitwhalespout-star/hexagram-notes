@@ -1,4 +1,5 @@
 import { addLine, buildReading, canonicalLineName, LINE_TYPES, lineLabel, removeLastLine } from './oracle.js';
+import { HEXAGRAMS_EN } from './hexagrams-en.js';
 
 const STORAGE_KEY = 'hexagram-notes-draft-v1';
 const SCROLL_BEHAVIOR = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
@@ -12,14 +13,14 @@ const POSITION_HINTS = [
   '最后设置上爻，完成全卦。',
 ];
 const TRIGRAM_DETAILS = Object.freeze({
-  乾: { symbol: '☰', image: '天' },
-  兌: { symbol: '☱', image: '泽' },
-  離: { symbol: '☲', image: '火' },
-  震: { symbol: '☳', image: '雷' },
-  巽: { symbol: '☴', image: '风' },
-  坎: { symbol: '☵', image: '水' },
-  艮: { symbol: '☶', image: '山' },
-  坤: { symbol: '☷', image: '地' },
+  乾: { symbol: '☰', image: '天', nameEn: 'Qian', imageEn: 'Heaven' },
+  兌: { symbol: '☱', image: '泽', nameEn: 'Dui', imageEn: 'Lake' },
+  離: { symbol: '☲', image: '火', nameEn: 'Li', imageEn: 'Fire' },
+  震: { symbol: '☳', image: '雷', nameEn: 'Zhen', imageEn: 'Thunder' },
+  巽: { symbol: '☴', image: '风', nameEn: 'Xun', imageEn: 'Wind' },
+  坎: { symbol: '☵', image: '水', nameEn: 'Kan', imageEn: 'Water' },
+  艮: { symbol: '☶', image: '山', nameEn: 'Gen', imageEn: 'Mountain' },
+  坤: { symbol: '☷', image: '地', nameEn: 'Kun', imageEn: 'Earth' },
 });
 
 const lineStack = document.querySelector('#lineStack');
@@ -34,6 +35,8 @@ const resultView = document.querySelector('#resultView');
 const summaryGrid = document.querySelector('#summaryGrid');
 const primaryTab = document.querySelector('#primaryTab');
 const changedTab = document.querySelector('#changedTab');
+const chineseButton = document.querySelector('#chineseButton');
+const englishButton = document.querySelector('#englishButton');
 const readingText = document.querySelector('#readingText');
 const copyButton = document.querySelector('#copyButton');
 const copyStatus = document.querySelector('#copyStatus');
@@ -43,6 +46,7 @@ const newReadingButton = document.querySelector('#newReadingButton');
 let lines = [];
 let reading = null;
 let activeText = 'primary';
+let textLanguage = 'zh';
 
 function make(tag, className, text) {
   const element = document.createElement(tag);
@@ -58,6 +62,7 @@ function loadDraft() {
     const validLines = stored.lines.filter(type => Object.hasOwn(LINE_TYPES, type)).slice(0, 6);
     if (validLines.length !== stored.lines.length) return;
     lines = validLines;
+    if (stored.language === 'en' || stored.language === 'zh') textLanguage = stored.language;
   } catch {
     // A malformed or blocked local draft must never prevent manual entry.
   }
@@ -65,7 +70,7 @@ function loadDraft() {
 
 function saveDraft() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ lines }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ lines, language: textLanguage }));
   } catch {
     // The app remains fully usable when storage is unavailable.
   }
@@ -77,7 +82,7 @@ function createLineBar(type, empty = false) {
   bar.setAttribute('aria-hidden', 'true');
   bar.append(make('i'));
   if (!descriptor || descriptor.value === 0) bar.append(make('i'));
-  if (descriptor?.moving) bar.append(make('b', '', descriptor.value === 1 ? '○' : '×'));
+  if (descriptor?.moving) bar.append(make('b', '', '○'));
   if (empty) bar.classList.add('placeholder');
   return bar;
 }
@@ -118,7 +123,7 @@ function createMiniDiagram(bits, lineTypes = null) {
     const descriptor = lineTypes ? LINE_TYPES[lineTypes[index]] : null;
     if (descriptor?.moving) {
       row.classList.add('moving');
-      row.append(make('b', '', descriptor.value === 1 ? '○' : '×'));
+      row.append(make('b', '', '○'));
     }
     diagram.append(row);
   }
@@ -127,10 +132,12 @@ function createMiniDiagram(bits, lineTypes = null) {
 
 function createTrigramNotes(hexagram) {
   const notes = make('div', 'trigram-notes');
-  for (const [label, name] of [['上卦', hexagram.upper], ['下卦', hexagram.lower]]) {
+  const positions = textLanguage === 'en' ? [['Upper', hexagram.upper], ['Lower', hexagram.lower]] : [['上卦', hexagram.upper], ['下卦', hexagram.lower]];
+  for (const [label, name] of positions) {
     const detail = TRIGRAM_DETAILS[name];
     const note = make('div', 'trigram-note');
-    note.append(make('span', '', label), make('strong', '', `${detail.symbol} ${name} · ${detail.image}`));
+    const value = textLanguage === 'en' ? `${detail.symbol} ${detail.nameEn} · ${detail.imageEn}` : `${detail.symbol} ${name} · ${detail.image}`;
+    note.append(make('span', '', label), make('strong', '', value));
     notes.append(note);
   }
   return notes;
@@ -138,22 +145,20 @@ function createTrigramNotes(hexagram) {
 
 function createSummaryCard(hexagram, kind, lineTypes = null) {
   const changed = kind === 'changed';
+  const english = HEXAGRAMS_EN[hexagram.id - 1];
   const card = make('article', `summary-card${changed ? ' changed' : ''}`);
+  card.lang = textLanguage === 'en' ? 'en' : 'zh-Hant';
   const top = make('div', 'summary-top');
   const title = make('div');
   title.append(
-    make('p', 'summary-label', changed ? '之卦 · CHANGED' : '本卦 · PRIMARY'),
-    make('h3', '', `第 ${hexagram.id} 卦 · ${hexagram.name}`),
+    make('p', 'summary-label', textLanguage === 'en' ? (changed ? 'CHANGED' : 'PRIMARY') : (changed ? '之卦' : '本卦')),
+    make('h3', '', textLanguage === 'en' ? `Hexagram ${hexagram.id} · ${english.title}` : `第 ${hexagram.id} 卦 · ${hexagram.name}`),
   );
-  top.append(title, make('span', 'hex-symbol', hexagram.symbol));
+  top.append(title);
   const body = make('div', 'summary-body');
   body.append(createMiniDiagram(hexagram.bits, lineTypes), createTrigramNotes(hexagram));
   card.append(top, body);
 
-  let note = '六爻皆静，本卦无变。';
-  if (changed) note = '老阴变阳，老阳变阴。';
-  else if (reading.movingPositions.length) note = `${reading.movingPositions.map(position => POSITION_LABELS[position - 1]).join('、')}动。`;
-  card.append(make('p', 'movement-note', note));
   return card;
 }
 
@@ -170,15 +175,16 @@ function appendCanonSection(parent, label, text) {
   parent.append(section);
 }
 
-function createLineText(hexagram, line, isPrimary) {
+function createLineText(line, isPrimary, englishLine = null) {
   const moving = isPrimary && reading.movingPositions.includes(line.position);
   const card = make('article', `canon-line${moving ? ' moving' : ''}`);
-  const heading = make('h5', '', line.name);
-  if (moving) heading.append(make('span', 'move-badge', `${lineLabel(reading.lineTypes[line.position - 1])} · 动爻`));
+  const headingText = englishLine ? (line.position === 6 ? 'Top line' : `Line ${line.position}`) : line.name;
+  const heading = make('h5', '', headingText);
+  if (moving) heading.append(make('span', 'move-badge', textLanguage === 'en' ? '○ Moving line' : '○ 动爻'));
   card.append(
     heading,
-    make('p', '', line.text),
-    make('p', 'small-image', `象曰：${line.xiang}`),
+    make('p', '', englishLine ? englishLine.text : line.text),
+    make('p', 'small-image', englishLine ? `Line Image: ${englishLine.xiang}` : `象曰：${line.xiang}`),
   );
   return card;
 }
@@ -186,43 +192,61 @@ function createLineText(hexagram, line, isPrimary) {
 function renderReadingText(kind) {
   activeText = kind === 'changed' && reading.changed ? 'changed' : 'primary';
   const hexagram = activeText === 'changed' ? reading.changed : reading.primary;
+  const english = HEXAGRAMS_EN[hexagram.id - 1];
   const isPrimary = activeText === 'primary';
+  const showEnglish = textLanguage === 'en';
   primaryTab.setAttribute('aria-selected', String(isPrimary));
   changedTab.setAttribute('aria-selected', String(!isPrimary));
   primaryTab.tabIndex = isPrimary ? 0 : -1;
   changedTab.tabIndex = isPrimary ? -1 : 0;
+  primaryTab.textContent = showEnglish ? 'Primary' : '本卦原文';
+  changedTab.textContent = showEnglish ? 'Changed' : '之卦原文';
+  chineseButton.setAttribute('aria-pressed', String(!showEnglish));
+  englishButton.setAttribute('aria-pressed', String(showEnglish));
+  readingText.lang = showEnglish ? 'en' : 'zh-Hant';
 
   const header = make('header', 'text-title');
   header.append(
-    make('h3', '', `${hexagram.symbol} ${hexagram.name}`),
-    make('span', '', `第 ${hexagram.id} 卦 · ${hexagram.lower}下 ${hexagram.upper}上`),
+    make('h3', '', showEnglish ? `${hexagram.symbol} ${english.title}` : `${hexagram.symbol} ${hexagram.name}`),
+    make('span', '', showEnglish ? `Hexagram ${hexagram.id}` : `第 ${hexagram.id} 卦 · ${hexagram.lower}下 ${hexagram.upper}上`),
   );
   const guaci = make('section', 'canon-section');
-  guaci.append(make('h4', '', '卦辞'), make('p', '', `${hexagram.name}：${hexagram.guaci}`));
+  guaci.append(
+    make('h4', '', showEnglish ? 'Judgment' : '卦辞'),
+    make('p', '', showEnglish ? english.guaci : `${hexagram.name}：${hexagram.guaci}`),
+  );
 
   const tuan = make('section', 'canon-section');
-  tuan.append(make('h4', '', '彖'), make('p', '', `彖曰：${hexagram.tuan}`));
+  tuan.append(
+    make('h4', '', showEnglish ? 'Commentary on the Judgment' : '彖'),
+    make('p', '', showEnglish ? english.tuan : `彖曰：${hexagram.tuan}`),
+  );
 
   const xiang = make('section', 'canon-section');
-  xiang.append(make('h4', '', '大象'), make('p', '', `象曰：${hexagram.xiang}`));
+  xiang.append(
+    make('h4', '', showEnglish ? 'The Image' : '大象'),
+    make('p', '', showEnglish ? english.xiang : `象曰：${hexagram.xiang}`),
+  );
 
   const lineSection = make('section', 'canon-section');
-  lineSection.append(make('h4', '', '爻辞 · 小象'));
+  lineSection.append(make('h4', '', showEnglish ? 'Line Texts · Line Images' : '爻辞 · 小象'));
   const lineList = make('div', 'canon-lines');
-  hexagram.lines.forEach(line => lineList.append(createLineText(hexagram, line, isPrimary)));
+  [...hexagram.lines].reverse().forEach(line => {
+    lineList.append(createLineText(line, isPrimary, showEnglish ? english.lines[line.position - 1] : null));
+  });
   if (hexagram.special) {
     const special = make('article', 'canon-line special-line');
     special.append(
-      make('h5', '', hexagram.special.name),
-      make('p', '', hexagram.special.text),
-      make('p', 'small-image', `象曰：${hexagram.special.xiang}`),
+      make('h5', '', showEnglish ? (hexagram.id === 1 ? 'Use of Nine' : 'Use of Six') : hexagram.special.name),
+      make('p', '', showEnglish ? english.special.text : hexagram.special.text),
+      make('p', 'small-image', showEnglish ? `Line Image: ${english.special.xiang}` : `象曰：${hexagram.special.xiang}`),
     );
     lineList.append(special);
   }
   lineSection.append(lineList);
 
-  const source = make('a', 'source-link', '查看此卦的公有领域原文来源 ↗');
-  source.href = hexagram.source;
+  const source = make('a', 'source-link', showEnglish ? 'View James Legge’s public-domain source ↗' : '查看此卦的公有领域原文来源 ↗');
+  source.href = showEnglish ? english.source : hexagram.source;
   source.target = '_blank';
   source.rel = 'noreferrer';
 
@@ -266,7 +290,38 @@ function resetReading() {
   window.scrollTo({ top: 0, behavior: SCROLL_BEHAVIOR });
 }
 
+function readingAsEnglishText() {
+  const typeNames = { yin: 'yin', yang: 'yang', 'old-yin': 'moving yin', 'old-yang': 'moving yang' };
+  const blocks = [];
+  blocks.push(`Six lines (bottom to top): ${reading.lineTypes.map(type => typeNames[type]).join(', ')}`);
+  blocks.push(`Primary: Hexagram ${reading.primary.id} ${HEXAGRAMS_EN[reading.primary.id - 1].title}`);
+  blocks.push(reading.movingPositions.length ? `Moving lines: ${reading.movingPositions.join(', ')}` : 'Moving lines: none');
+
+  const appendHexagram = (label, hexagram, includeMoving) => {
+    const english = HEXAGRAMS_EN[hexagram.id - 1];
+    blocks.push(`\n[${label} · ${english.title}]`);
+    blocks.push(`Judgment: ${english.guaci}`);
+    blocks.push(`Commentary on the Judgment: ${english.tuan}`);
+    blocks.push(`The Image: ${english.xiang}`);
+    [...english.lines].reverse().forEach(line => {
+      const marker = includeMoving && reading.movingPositions.includes(line.position) ? ' [moving]' : '';
+      blocks.push(`${line.position === 6 ? 'Top line' : `Line ${line.position}`}${marker}: ${line.text}`);
+      blocks.push(`Line Image: ${line.xiang}`);
+    });
+    if (english.special) {
+      blocks.push(`${hexagram.id === 1 ? 'Use of Nine' : 'Use of Six'}: ${english.special.text}`);
+      blocks.push(`Line Image: ${english.special.xiang}`);
+    }
+    blocks.push(`Source: ${english.source}`);
+  };
+
+  appendHexagram('Primary', reading.primary, true);
+  if (reading.changed) appendHexagram('Changed', reading.changed, false);
+  return blocks.join('\n');
+}
+
 function readingAsText() {
+  if (textLanguage === 'en') return readingAsEnglishText();
   const blocks = [];
   blocks.push(`六爻（自下而上）：${reading.lineTypes.map(lineLabel).join('、')}`);
   blocks.push(`本卦：第${reading.primary.id}卦 ${reading.primary.symbol} ${reading.primary.name}（${reading.primary.lower}下${reading.primary.upper}上）`);
@@ -277,7 +332,7 @@ function readingAsText() {
     blocks.push(`卦辞：${hexagram.guaci}`);
     blocks.push(`彖：${hexagram.tuan}`);
     blocks.push(`大象：${hexagram.xiang}`);
-    hexagram.lines.forEach(line => {
+    [...hexagram.lines].reverse().forEach(line => {
       const marker = includeMoving && reading.movingPositions.includes(line.position) ? '〔动〕' : '';
       blocks.push(`${line.name}${marker}：${line.text}`);
       blocks.push(`小象：${line.xiang}`);
@@ -309,11 +364,21 @@ async function copyReading() {
     const copied = document.execCommand('copy');
     textarea.remove();
     if (!copied) {
-      copyStatus.textContent = '无法自动复制，请重试。';
+      copyStatus.textContent = textLanguage === 'en' ? 'Unable to copy automatically. Please try again.' : '无法自动复制，请重试。';
       return;
     }
   }
-  copyStatus.textContent = '卦记已复制。';
+  copyStatus.textContent = textLanguage === 'en' ? 'Reading copied.' : '卦记已复制。';
+}
+
+function setTextLanguage(language) {
+  textLanguage = language;
+  copyStatus.textContent = '';
+  if (reading) {
+    renderSummaries();
+    renderReadingText(activeText);
+  }
+  saveDraft();
 }
 
 lineButtons.forEach(button => button.addEventListener('click', () => addSelectedLine(button.dataset.lineType)));
@@ -332,6 +397,8 @@ clearButton.addEventListener('click', () => {
 });
 primaryTab.addEventListener('click', () => renderReadingText('primary'));
 changedTab.addEventListener('click', () => renderReadingText('changed'));
+chineseButton.addEventListener('click', () => setTextLanguage('zh'));
+englishButton.addEventListener('click', () => setTextLanguage('en'));
 document.querySelector('#readingSwitch').addEventListener('keydown', event => {
   if (changedTab.hidden || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
   event.preventDefault();
