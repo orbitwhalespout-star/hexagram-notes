@@ -15,18 +15,9 @@
       <span class="brand-mark" aria-hidden="true">易</span>
       <span><strong>卦笺</strong><small>六爻手记</small></span>
     </a>
-    <div class="language-switch" role="group" aria-label="切换页面语言 / Switch page language">
-      <button type="button" id="chineseButton" aria-pressed="true">中文</button>
-      <button type="button" id="englishButton" aria-pressed="false">English</button>
-    </div>
   </header>
 
   <main>
-    <section class="hero" aria-labelledby="pageTitle">
-      <p class="eyebrow">DAILY ORACLE · MANUAL ENTRY</p>
-      <h1 id="pageTitle">从初爻开始，记下今日之卦</h1>
-    </section>
-
     <section id="entryView" aria-label="六爻记录">
       <div class="casting-grid">
         <section class="draft-card paper-card" aria-labelledby="draftTitle">
@@ -88,6 +79,10 @@
         <div class="reading-switch" id="readingSwitch" role="tablist" aria-label="选择本卦或之卦">
           <button type="button" id="primaryTab" role="tab" aria-selected="true" aria-controls="readingText">本卦原文</button>
           <button type="button" id="changedTab" role="tab" aria-selected="false" aria-controls="readingText">之卦原文</button>
+        </div>
+        <div class="language-switch" role="group" aria-label="切换经典文本语言 / Switch source text language">
+          <button type="button" id="chineseButton" aria-pressed="true">中文</button>
+          <button type="button" id="englishButton" aria-pressed="false">English</button>
         </div>
       </div>
       <article class="reading-text paper-card" id="readingText" role="tabpanel" aria-live="polite"></article>
