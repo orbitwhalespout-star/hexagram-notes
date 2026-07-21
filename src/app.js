@@ -373,6 +373,8 @@ async function copyReading() {
 
 function setTextLanguage(language) {
   textLanguage = language;
+  chineseButton.setAttribute('aria-pressed', String(language === 'zh'));
+  englishButton.setAttribute('aria-pressed', String(language === 'en'));
   copyStatus.textContent = '';
   if (reading) {
     renderSummaries();
@@ -411,5 +413,7 @@ copyButton.addEventListener('click', copyReading);
 newReadingButton.addEventListener('click', resetReading);
 
 loadDraft();
+chineseButton.setAttribute('aria-pressed', String(textLanguage === 'zh'));
+englishButton.setAttribute('aria-pressed', String(textLanguage === 'en'));
 renderDraft();
 renderResult();
