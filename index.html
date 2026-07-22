@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="手动记录六爻，从下往上完成本卦与之卦，并查阅《周易》卦辞、爻辞、彖与象。">
+  <meta name="description" content="手动记录或用三枚钱逐爻起卦，从下往上完成本卦与之卦，并查阅《周易》卦辞、爻辞、彖与象。">
   <meta name="theme-color" content="#f2eee4">
   <title>卦笺 · 六爻手记</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
@@ -31,31 +31,47 @@
           <ol class="line-stack" id="lineStack" aria-label="六爻记录，图中从上爻排列到初爻"></ol>
         </section>
 
-        <section class="picker-card paper-card" aria-labelledby="stepTitle">
-          <p class="eyebrow" id="stepCounter">第 1 步 · 共 6 步</p>
-          <h2 id="stepTitle">设置初爻</h2>
-          <p class="step-hint" id="stepHint">第一爻在最下方。选择后会自动进入下一爻。</p>
-          <div class="line-options" role="group" aria-labelledby="stepTitle">
-            <button type="button" data-line-type="yin">
-              <span class="choice-glyph yin-glyph" aria-hidden="true"><i></i><i></i></span>
-              <span><strong>阴</strong><small>少阴 · 静爻</small></span>
-            </button>
-            <button type="button" data-line-type="yang">
-              <span class="choice-glyph yang-glyph" aria-hidden="true"><i></i></span>
-              <span><strong>阳</strong><small>少阳 · 静爻</small></span>
-            </button>
-            <button type="button" data-line-type="old-yin">
-              <span class="choice-glyph yin-glyph moving-glyph" aria-hidden="true"><i></i><i></i><b>○</b></span>
-              <span><strong>老阴</strong><small>阴动而变阳</small></span>
-            </button>
-            <button type="button" data-line-type="old-yang">
-              <span class="choice-glyph yang-glyph moving-glyph" aria-hidden="true"><i></i><b>○</b></span>
-              <span><strong>老阳</strong><small>阳动而变阴</small></span>
-            </button>
+        <section class="picker-card paper-card" aria-label="六爻录入方式">
+          <div class="picker-face" id="manualEntryPanel">
+            <p class="eyebrow" id="stepCounter">第 1 步 · 共 6 步</p>
+            <h2 id="stepTitle">设置初爻</h2>
+            <p class="step-hint" id="stepHint">第一爻在最下方。选择后会自动进入下一爻。</p>
+            <div class="line-options" role="group" aria-labelledby="stepTitle">
+              <button type="button" data-line-type="yin">
+                <span class="choice-glyph yin-glyph" aria-hidden="true"><i></i><i></i></span>
+                <span><strong>阴</strong><small>少阴 · 静爻</small></span>
+              </button>
+              <button type="button" data-line-type="yang">
+                <span class="choice-glyph yang-glyph" aria-hidden="true"><i></i></span>
+                <span><strong>阳</strong><small>少阳 · 静爻</small></span>
+              </button>
+              <button type="button" data-line-type="old-yin">
+                <span class="choice-glyph yin-glyph moving-glyph" aria-hidden="true"><i></i><i></i><b>○</b></span>
+                <span><strong>老阴</strong><small>阴动而变阳</small></span>
+              </button>
+              <button type="button" data-line-type="old-yang">
+                <span class="choice-glyph yang-glyph moving-glyph" aria-hidden="true"><i></i><b>○</b></span>
+                <span><strong>老阳</strong><small>阳动而变阴</small></span>
+              </button>
+            </div>
+            <div class="entry-actions">
+              <button class="secondary-button" id="undoButton" type="button" disabled>退回一爻</button>
+              <button class="text-button" id="clearButton" type="button" disabled>清空</button>
+            </div>
+            <div class="alternate-entry">
+              <span>另一种方式</span>
+              <button class="text-button" id="coinModeButton" type="button" aria-controls="coinEntryPanel" aria-expanded="false">三枚钱起卦</button>
+            </div>
           </div>
-          <div class="entry-actions">
-            <button class="secondary-button" id="undoButton" type="button" disabled>退回一爻</button>
-            <button class="text-button" id="clearButton" type="button" disabled>清空</button>
+
+          <div class="picker-face coin-entry-panel" id="coinEntryPanel" hidden>
+            <p class="eyebrow">三枚钱起卦</p>
+            <h2>一次起出六爻</h2>
+            <p class="coin-hint">每爻模拟三枚钱，各自阴阳各半；连续六次，共十八枚结果。</p>
+            <div class="coin-method-mark" aria-hidden="true"><i>阴</i><i>阳</i><i>阴</i></div>
+            <p class="coin-replace-note">按一次即可完成全卦；如已有记录，将以新结果替换。</p>
+            <button class="primary-button cast-six-lines-button" id="castSixLinesButton" type="button">投三枚钱六次</button>
+            <button class="text-button manual-mode-button" id="manualModeButton" type="button">返回手动录入</button>
           </div>
         </section>
       </div>
@@ -92,7 +108,7 @@
 
   <footer>
     <p>中文原文据<a href="https://zh.wikisource.org/wiki/周易" target="_blank" rel="noreferrer">维基文库《周易》</a>整理；英译采用 James Legge 1882 年公有领域<a href="https://sacred-texts.com/ich/ic.htm" target="_blank" rel="noreferrer">《Yî King》</a>，数字文本按原站说明用于非商业用途并保留出处。</p>
-    <p>无随机起卦 · 无账号 · 无上传</p>
+    <p>手动录入或三枚钱起卦 · 无账号 · 无上传</p>
   </footer>
 
 

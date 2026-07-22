@@ -1,4 +1,4 @@
-import { addLine, buildReading, canonicalLineName, LINE_TYPES, lineLabel, removeLastLine } from './oracle.js';
+import { addLine, buildReading, canonicalLineName, coinFaceFromUint32, LINE_TYPES, lineLabel, lineTypesFromCoinTosses, removeLastLine } from './oracle.js';
 import { HEXAGRAMS_EN } from './hexagrams-en.js';
 
 const STORAGE_KEY = 'hexagram-notes-draft-v1';
@@ -31,6 +31,11 @@ const stepHint = document.querySelector('#stepHint');
 const lineButtons = [...document.querySelectorAll('[data-line-type]')];
 const undoButton = document.querySelector('#undoButton');
 const clearButton = document.querySelector('#clearButton');
+const manualEntryPanel = document.querySelector('#manualEntryPanel');
+const coinEntryPanel = document.querySelector('#coinEntryPanel');
+const coinModeButton = document.querySelector('#coinModeButton');
+const manualModeButton = document.querySelector('#manualModeButton');
+const castSixLinesButton = document.querySelector('#castSixLinesButton');
 const resultView = document.querySelector('#resultView');
 const summaryGrid = document.querySelector('#summaryGrid');
 const primaryTab = document.querySelector('#primaryTab');
@@ -47,6 +52,7 @@ let lines = [];
 let reading = null;
 let activeText = 'primary';
 let textLanguage = 'zh';
+let entryMode = 'manual';
 
 function make(tag, className, text) {
   const element = document.createElement(tag);
@@ -74,6 +80,26 @@ function saveDraft() {
   } catch {
     // The app remains fully usable when storage is unavailable.
   }
+}
+
+function randomCoinFace() {
+  const value = new Uint32Array(1);
+  crypto.getRandomValues(value);
+  return coinFaceFromUint32(value[0]);
+}
+
+function renderEntryMode() {
+  const showCoins = entryMode === 'coin' && lines.length < 6;
+  manualEntryPanel.hidden = showCoins;
+  coinEntryPanel.hidden = !showCoins;
+  coinModeButton.setAttribute('aria-expanded', String(showCoins));
+}
+
+function setEntryMode(mode) {
+  entryMode = mode === 'coin' && lines.length < 6 ? 'coin' : 'manual';
+  renderEntryMode();
+  const target = entryMode === 'coin' ? castSixLinesButton : document.querySelector('[data-line-type="yin"]');
+  target.focus({ preventScroll: true });
 }
 
 function createLineBar(type, empty = false) {
@@ -109,6 +135,7 @@ function renderDraft() {
   stepTitle.textContent = complete ? '全卦已完成' : `设置${POSITION_LABELS[nextIndex]}`;
   stepHint.textContent = complete ? '卦辞、爻辞、彖与象已列于下方。' : POSITION_HINTS[nextIndex];
   lineButtons.forEach(button => { button.disabled = complete; });
+  coinModeButton.disabled = complete;
   undoButton.disabled = lines.length === 0;
   clearButton.disabled = lines.length === 0;
 }
@@ -269,6 +296,7 @@ function renderResult({ scroll = false } = {}) {
 
 function renderAll(options) {
   renderDraft();
+  renderEntryMode();
   renderResult(options);
   saveDraft();
 }
@@ -284,6 +312,7 @@ function resetReading() {
   lines = [];
   reading = null;
   activeText = 'primary';
+  entryMode = 'manual';
   copyStatus.textContent = '';
   renderAll();
   document.querySelector('[data-line-type="yin"]').focus({ preventScroll: true });
@@ -383,7 +412,20 @@ function setTextLanguage(language) {
   saveDraft();
 }
 
+function castSixLines() {
+  const coinFaces = Array.from({ length: 18 }, randomCoinFace);
+  lines = lineTypesFromCoinTosses(coinFaces);
+  activeText = 'primary';
+  entryMode = 'manual';
+  copyStatus.textContent = '';
+  renderAll({ scroll: true });
+  primaryTab.focus({ preventScroll: true });
+}
+
 lineButtons.forEach(button => button.addEventListener('click', () => addSelectedLine(button.dataset.lineType)));
+coinModeButton.addEventListener('click', () => setEntryMode('coin'));
+manualModeButton.addEventListener('click', () => setEntryMode('manual'));
+castSixLinesButton.addEventListener('click', castSixLines);
 undoButton.addEventListener('click', () => {
   lines = removeLastLine(lines);
   activeText = 'primary';
@@ -416,4 +458,5 @@ loadDraft();
 chineseButton.setAttribute('aria-pressed', String(textLanguage === 'zh'));
 englishButton.setAttribute('aria-pressed', String(textLanguage === 'en'));
 renderDraft();
+renderEntryMode();
 renderResult();

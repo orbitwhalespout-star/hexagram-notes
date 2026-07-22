@@ -146,6 +146,7 @@ h2, h3, p { margin-top: 0; }
 .line-slot.empty .line-bar i { background: transparent; border-top: 2px dashed currentColor; height: 0; }
 
 .picker-card { display: flex; flex-direction: column; }
+.picker-face { min-width: 0; height: 100%; display: flex; flex-direction: column; }
 .step-hint { min-height: 48px; margin: 10px 0 22px; color: var(--muted); line-height: 1.6; }
 .line-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .line-options button {
@@ -175,6 +176,39 @@ h2, h3, p { margin-top: 0; }
 
 .choice-glyph b { position: absolute; right: 2px; top: -9px; color: var(--cinnabar); font-family: ui-sans-serif, system-ui, sans-serif; font-size: 16px; }
 .entry-actions { margin-top: auto; padding-top: 20px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.alternate-entry {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(98,84,62,0.12);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  color: var(--muted);
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 10px;
+}
+.alternate-entry .text-button { min-height: 34px; padding: 0 7px; color: #686359; font-size: 12px; }
+.coin-hint { margin: 10px 0 24px; color: var(--muted); line-height: 1.65; }
+.coin-method-mark { display: flex; justify-content: center; align-items: center; margin: 12px 0 22px; }
+.coin-method-mark i {
+  width: clamp(68px, 20vw, 86px);
+  aspect-ratio: 1;
+  margin-inline: -4px;
+  border: 1px solid #aa9f8b;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  background: #e4dccb;
+  box-shadow: 0 8px 22px rgba(66,53,34,0.08);
+  font-size: 23px;
+  font-style: normal;
+}
+.coin-method-mark i:nth-child(2) { z-index: 1; color: #fffaf0; border-color: #62543e; background: #6c5d43; }
+.coin-replace-note { margin: 0 0 18px; color: var(--muted); text-align: center; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 12px; line-height: 1.55; }
+.cast-six-lines-button { width: 100%; min-height: 46px; }
+.manual-mode-button { align-self: center; margin-top: 10px; padding-inline: 12px; }
 
 button { -webkit-tap-highlight-color: transparent; }
 .secondary-button, .primary-button, .text-button {
