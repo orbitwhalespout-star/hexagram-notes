@@ -110,6 +110,16 @@ h2, h3, p { margin-top: 0; }
 
 .casting-grid { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(330px, 0.96fr); gap: 18px; align-items: stretch; }
 .draft-card, .picker-card { padding: 28px; }
+.completed-summary, .completed-inspection { padding: 28px; }
+.completed-summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 18px 28px; }
+.completed-summary > .eyebrow { grid-column: 1 / -1; margin-bottom: -9px; }
+.completed-identity { min-width: 0; }
+.completed-identity h2 { margin-bottom: 0; font-size: clamp(24px, 4vw, 34px); line-height: 1.35; overflow-wrap: anywhere; }
+.completed-changed { margin: 8px 0 0; color: var(--muted); font-size: 18px; line-height: 1.5; overflow-wrap: anywhere; }
+.secondary-button.inspection-toggle { min-height: 44px; white-space: nowrap; }
+.completed-inspection { margin-top: 18px; }
+.completed-inspection .card-heading h2 { margin: 0; font-size: 24px; font-weight: 650; }
+.completed-actions { border-top: 1px solid rgba(98,84,62,0.15); }
 .card-heading { display: flex; justify-content: space-between; gap: 16px; align-items: start; }
 .card-heading h2, .picker-card h2 { margin-bottom: 0; font-size: 24px; font-weight: 650; }
 .progress-pill {
@@ -297,7 +307,12 @@ footer p { margin: 0; }
   .site-header, main, footer { width: min(100% - 24px, 1040px); }
   .site-header { min-height: 68px; }
   #entryView { padding-top: 32px; }
-  .draft-card, .picker-card { padding: 20px; }
+  .draft-card, .picker-card, .completed-summary, .completed-inspection { padding: 20px; }
+  .completed-summary { grid-template-columns: 1fr; gap: 14px; }
+  .completed-summary > .eyebrow { grid-column: auto; margin-bottom: -5px; }
+  .completed-identity h2 { font-size: 23px; }
+  .completed-changed { font-size: 16px; }
+  .inspection-toggle { width: 100%; }
   .line-slot { grid-template-columns: 54px minmax(100px, 1fr); gap: 10px; padding-inline: 2px; }
   .line-bar { gap: 12px; }
   .line-bar.yin i { width: min(calc(50% - 6px), 114px); }

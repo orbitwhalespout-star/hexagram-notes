@@ -19,7 +19,7 @@
 
   <main>
     <section id="entryView" aria-label="六爻记录">
-      <div class="casting-grid">
+      <div class="casting-grid" id="castingGrid">
         <section class="draft-card paper-card" aria-labelledby="draftTitle">
           <div class="card-heading">
             <div>
@@ -75,34 +75,54 @@
           </div>
         </section>
       </div>
-    </section>
 
-    <section id="resultView" class="result-view" aria-labelledby="resultTitle" hidden>
-      <div class="result-heading">
-        <div>
-          <p class="eyebrow">卦成</p>
-          <h2 id="resultTitle">今日卦记</h2>
-        </div>
-        <div class="result-actions">
-          <button class="secondary-button" id="copyButton" type="button">复制卦记</button>
-          <button class="primary-button" id="newReadingButton" type="button">重新记录</button>
-        </div>
-      </div>
+      <section class="completed-summary paper-card" id="completedSummary" aria-labelledby="completedPrimary" hidden>
+        <p class="eyebrow">卦成</p>
+        <div class="completed-identity" id="completedIdentity"></div>
+        <button class="secondary-button inspection-toggle" id="inspectionToggle" type="button" aria-controls="completedInspection" aria-expanded="false">查看已录六爻</button>
+      </section>
 
-      <div class="hexagram-summary-grid" id="summaryGrid"></div>
+      <section class="completed-inspection paper-card" id="completedInspection" aria-labelledby="completedInspectionTitle" hidden>
+        <div class="card-heading">
+          <div>
+            <h2 id="completedInspectionTitle">六爻 · 自下而上</h2>
+          </div>
+          <span class="progress-pill">6 / 6</span>
+        </div>
+        <ol class="line-stack" id="completedLineStack" aria-label="六爻记录，图中从上爻排列到初爻"></ol>
+        <div class="entry-actions completed-actions">
+          <button class="secondary-button" id="completedUndoButton" type="button">退回一爻</button>
+          <button class="text-button" id="completedClearButton" type="button">清空</button>
+        </div>
+      </section>
 
-      <div class="reading-toolbar">
-        <div class="reading-switch" id="readingSwitch" role="tablist" aria-label="选择本卦或之卦">
-          <button type="button" id="primaryTab" role="tab" aria-selected="true" aria-controls="readingText">本卦原文</button>
-          <button type="button" id="changedTab" role="tab" aria-selected="false" aria-controls="readingText">之卦原文</button>
+      <section id="resultView" class="result-view" aria-labelledby="resultTitle" hidden>
+        <div class="result-heading">
+          <div>
+            <p class="eyebrow">卦成</p>
+            <h2 id="resultTitle" tabindex="-1">今日卦记</h2>
+          </div>
+          <div class="result-actions">
+            <button class="secondary-button" id="copyButton" type="button">复制卦记</button>
+            <button class="primary-button" id="newReadingButton" type="button">重新记录</button>
+          </div>
         </div>
-        <div class="language-switch" role="group" aria-label="切换经典文本语言 / Switch source text language">
-          <button type="button" id="chineseButton" aria-pressed="true">中文</button>
-          <button type="button" id="englishButton" aria-pressed="false">English</button>
+
+        <div class="hexagram-summary-grid" id="summaryGrid"></div>
+
+        <div class="reading-toolbar">
+          <div class="reading-switch" id="readingSwitch" role="tablist" aria-label="选择本卦或之卦">
+            <button type="button" id="primaryTab" role="tab" aria-selected="true" aria-controls="readingText">本卦原文</button>
+            <button type="button" id="changedTab" role="tab" aria-selected="false" aria-controls="readingText">之卦原文</button>
+          </div>
+          <div class="language-switch" role="group" aria-label="切换经典文本语言 / Switch source text language">
+            <button type="button" id="chineseButton" aria-pressed="true">中文</button>
+            <button type="button" id="englishButton" aria-pressed="false">English</button>
+          </div>
         </div>
-      </div>
-      <article class="reading-text paper-card" id="readingText" role="tabpanel" aria-live="polite"></article>
-      <p class="copy-status" id="copyStatus" role="status" aria-live="polite"></p>
+        <article class="reading-text paper-card" id="readingText" role="tabpanel"></article>
+        <p class="copy-status" id="copyStatus" role="status" aria-live="polite"></p>
+      </section>
     </section>
   </main>
 
