@@ -24,6 +24,7 @@ const TRIGRAM_DETAILS = Object.freeze({
 });
 
 const lineStack = document.querySelector('#lineStack');
+const completedLineStack = document.querySelector('#completedLineStack');
 const progressText = document.querySelector('#progressText');
 const stepCounter = document.querySelector('#stepCounter');
 const stepTitle = document.querySelector('#stepTitle');
@@ -36,7 +37,15 @@ const coinEntryPanel = document.querySelector('#coinEntryPanel');
 const coinModeButton = document.querySelector('#coinModeButton');
 const manualModeButton = document.querySelector('#manualModeButton');
 const castSixLinesButton = document.querySelector('#castSixLinesButton');
+const castingGrid = document.querySelector('#castingGrid');
+const completedSummary = document.querySelector('#completedSummary');
+const completedIdentity = document.querySelector('#completedIdentity');
+const inspectionToggle = document.querySelector('#inspectionToggle');
+const completedInspection = document.querySelector('#completedInspection');
+const completedUndoButton = document.querySelector('#completedUndoButton');
+const completedClearButton = document.querySelector('#completedClearButton');
 const resultView = document.querySelector('#resultView');
+const resultTitle = document.querySelector('#resultTitle');
 const summaryGrid = document.querySelector('#summaryGrid');
 const primaryTab = document.querySelector('#primaryTab');
 const changedTab = document.querySelector('#changedTab');
@@ -53,6 +62,7 @@ let reading = null;
 let activeText = 'primary';
 let textLanguage = 'zh';
 let entryMode = 'manual';
+let inspectionExpanded = false;
 
 function make(tag, className, text) {
   const element = document.createElement(tag);
@@ -113,7 +123,7 @@ function createLineBar(type, empty = false) {
   return bar;
 }
 
-function renderDraft() {
+function createLineSlots() {
   const slots = [];
   for (let position = 6; position >= 1; position -= 1) {
     const index = position - 1;
@@ -126,6 +136,11 @@ function renderDraft() {
     item.append(make('span', 'line-designation', designation), createLineBar(type, !type));
     slots.push(item);
   }
+  return slots;
+}
+
+function renderDraft() {
+  const slots = createLineSlots();
   lineStack.replaceChildren(...slots);
 
   progressText.textContent = `${lines.length} / 6`;
@@ -138,6 +153,54 @@ function renderDraft() {
   coinModeButton.disabled = complete;
   undoButton.disabled = lines.length === 0;
   clearButton.disabled = lines.length === 0;
+}
+
+function completedIdentityText(hexagram, kind) {
+  const changed = kind === 'changed';
+  if (textLanguage === 'en') {
+    return `${changed ? 'Changed' : 'Primary'} · Hexagram ${hexagram.id} · ${HEXAGRAMS_EN[hexagram.id - 1].title}`;
+  }
+  return `${changed ? '之卦' : '本卦'} · 第 ${hexagram.id} 卦 · ${hexagram.name}`;
+}
+
+function completionAnnouncement() {
+  if (textLanguage === 'en') {
+    const primary = `Primary, Hexagram ${reading.primary.id}, ${HEXAGRAMS_EN[reading.primary.id - 1].title}`;
+    const changed = reading.changed
+      ? `; Changed, Hexagram ${reading.changed.id}, ${HEXAGRAMS_EN[reading.changed.id - 1].title}`
+      : '';
+    return `Today's reading. Complete: ${primary}${changed}.`;
+  }
+  const changed = reading.changed ? `；之卦第 ${reading.changed.id} 卦${reading.changed.name}` : '';
+  return `今日卦记。卦成：本卦第 ${reading.primary.id} 卦${reading.primary.name}${changed}。`;
+}
+
+function renderCompletedState() {
+  const complete = Boolean(reading);
+  castingGrid.hidden = complete;
+  completedSummary.hidden = !complete;
+  if (!complete) {
+    completedInspection.hidden = true;
+    resultTitle.removeAttribute('lang');
+    return;
+  }
+
+  completedIdentity.lang = textLanguage === 'en' ? 'en' : 'zh-Hant';
+  const primary = make('h2', '', completedIdentityText(reading.primary, 'primary'));
+  primary.id = 'completedPrimary';
+  const identities = [primary];
+  if (reading.changed) {
+    const changed = make('p', 'completed-changed', completedIdentityText(reading.changed, 'changed'));
+    changed.id = 'completedChanged';
+    identities.push(changed);
+  }
+  completedIdentity.replaceChildren(...identities);
+  inspectionToggle.textContent = inspectionExpanded ? '收起已录六爻' : '查看已录六爻';
+  inspectionToggle.setAttribute('aria-expanded', String(inspectionExpanded));
+  completedInspection.hidden = !inspectionExpanded;
+  completedLineStack.replaceChildren(...createLineSlots());
+  resultTitle.lang = textLanguage === 'en' ? 'en' : 'zh-Hant';
+  resultTitle.setAttribute('aria-label', completionAnnouncement());
 }
 
 function createMiniDiagram(bits, lineTypes = null) {
@@ -281,29 +344,34 @@ function renderReadingText(kind) {
 }
 
 function renderResult({ scroll = false } = {}) {
-  if (lines.length !== 6) {
-    reading = null;
+  if (!reading) {
     resultView.hidden = true;
+    resultTitle.removeAttribute('aria-label');
     return;
   }
-  reading = buildReading(lines);
   changedTab.hidden = !reading.changed;
   renderSummaries();
   renderReadingText(reading.changed && activeText === 'changed' ? 'changed' : 'primary');
   resultView.hidden = false;
-  if (scroll) resultView.scrollIntoView({ behavior: SCROLL_BEHAVIOR, block: 'start' });
+  if (scroll) {
+    resultTitle.focus({ preventScroll: true });
+    resultTitle.scrollIntoView({ behavior: SCROLL_BEHAVIOR, block: 'start' });
+  }
 }
 
-function renderAll(options) {
+function renderAll({ scroll = false, persist = true } = {}) {
   renderDraft();
+  reading = lines.length === 6 ? buildReading(lines) : null;
+  renderCompletedState();
   renderEntryMode();
-  renderResult(options);
-  saveDraft();
+  renderResult({ scroll });
+  if (persist) saveDraft();
 }
 
 function addSelectedLine(type) {
   lines = addLine(lines, type);
   activeText = 'primary';
+  if (lines.length === 6) inspectionExpanded = true;
   renderAll({ scroll: lines.length === 6 });
   if (lines.length < 6) document.querySelector(`[data-line-type="${type}"]`).focus({ preventScroll: true });
 }
@@ -313,6 +381,7 @@ function resetReading() {
   reading = null;
   activeText = 'primary';
   entryMode = 'manual';
+  inspectionExpanded = false;
   copyStatus.textContent = '';
   renderAll();
   document.querySelector('[data-line-type="yin"]').focus({ preventScroll: true });
@@ -406,6 +475,7 @@ function setTextLanguage(language) {
   englishButton.setAttribute('aria-pressed', String(language === 'en'));
   copyStatus.textContent = '';
   if (reading) {
+    renderCompletedState();
     renderSummaries();
     renderReadingText(activeText);
   }
@@ -417,27 +487,42 @@ function castSixLines() {
   lines = lineTypesFromCoinTosses(coinFaces);
   activeText = 'primary';
   entryMode = 'manual';
+  inspectionExpanded = true;
   copyStatus.textContent = '';
   renderAll({ scroll: true });
-  primaryTab.focus({ preventScroll: true });
 }
 
 lineButtons.forEach(button => button.addEventListener('click', () => addSelectedLine(button.dataset.lineType)));
 coinModeButton.addEventListener('click', () => setEntryMode('coin'));
 manualModeButton.addEventListener('click', () => setEntryMode('manual'));
 castSixLinesButton.addEventListener('click', castSixLines);
-undoButton.addEventListener('click', () => {
+function undoLine() {
+  const removedType = lines.at(-1);
   lines = removeLastLine(lines);
   activeText = 'primary';
+  inspectionExpanded = false;
   copyStatus.textContent = '';
   renderAll();
-});
-clearButton.addEventListener('click', () => {
+  if (removedType) document.querySelector(`[data-line-type="${removedType}"]`).focus({ preventScroll: true });
+}
+
+function clearLines() {
   if (!window.confirm('清空当前六爻记录？')) return;
   lines = [];
   activeText = 'primary';
+  inspectionExpanded = false;
   copyStatus.textContent = '';
   renderAll();
+  document.querySelector('[data-line-type="yin"]').focus({ preventScroll: true });
+}
+
+undoButton.addEventListener('click', undoLine);
+completedUndoButton.addEventListener('click', undoLine);
+clearButton.addEventListener('click', clearLines);
+completedClearButton.addEventListener('click', clearLines);
+inspectionToggle.addEventListener('click', () => {
+  inspectionExpanded = !inspectionExpanded;
+  renderCompletedState();
 });
 primaryTab.addEventListener('click', () => renderReadingText('primary'));
 changedTab.addEventListener('click', () => renderReadingText('changed'));
@@ -457,6 +542,4 @@ newReadingButton.addEventListener('click', resetReading);
 loadDraft();
 chineseButton.setAttribute('aria-pressed', String(textLanguage === 'zh'));
 englishButton.setAttribute('aria-pressed', String(textLanguage === 'en'));
-renderDraft();
-renderEntryMode();
-renderResult();
+renderAll({ persist: false });

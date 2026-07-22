@@ -13,6 +13,7 @@ A manual-first, browser-local notebook for recording six I Ching lines from bott
 - Presents 卦辞, 彖, 大象, all six 爻辞, and their 小象 in Chinese or English.
 - Preserves 用九 and 用六 for 乾 and 坤.
 - Keeps the current six-line draft in this browser only.
+- Names completed primary and changed hexagrams immediately; fresh completions keep the six recorded lines open, while restored completions collapse them behind an accessible disclosure so the reading stays near the top.
 - Copies a complete plain-text record to the clipboard.
 
 There is no account, backend, analytics, or runtime API.
