@@ -8,7 +8,10 @@ import {
   buildReading,
   canonicalLineName,
   changedBits,
+  coinFaceFromUint32,
   findHexagram,
+  lineTypeFromCoins,
+  lineTypesFromCoinTosses,
   primaryBits,
   removeLastLine,
 } from '../src/oracle.js';
@@ -45,6 +48,42 @@ test('line types map young and old yin/yang into primary and changed bits', () =
   const lines = ['yin', 'yang', 'old-yin', 'old-yang', 'yin', 'yang'];
   assert.deepEqual(primaryBits(lines), [0, 1, 0, 1, 0, 1]);
   assert.deepEqual(changedBits(lines), [0, 1, 1, 0, 0, 1]);
+});
+
+test('a 32-bit random value divides into equal yin and yang ranges', () => {
+  assert.equal(coinFaceFromUint32(0), 'yin');
+  assert.equal(coinFaceFromUint32(0x7fffffff), 'yin');
+  assert.equal(coinFaceFromUint32(0x80000000), 'yang');
+  assert.equal(coinFaceFromUint32(0xffffffff), 'yang');
+  assert.throws(() => coinFaceFromUint32(-1));
+  assert.throws(() => coinFaceFromUint32(0x100000000));
+  assert.throws(() => coinFaceFromUint32(1.5));
+});
+
+test('three coin faces resolve to the traditional four line types', () => {
+  assert.equal(lineTypeFromCoins(['yang', 'yang', 'yang']), 'old-yang');
+  assert.equal(lineTypeFromCoins(['yang', 'yin', 'yin']), 'yang');
+  assert.equal(lineTypeFromCoins(['yin', 'yang', 'yin']), 'yang');
+  assert.equal(lineTypeFromCoins(['yin', 'yin', 'yang']), 'yang');
+  assert.equal(lineTypeFromCoins(['yin', 'yang', 'yang']), 'yin');
+  assert.equal(lineTypeFromCoins(['yang', 'yin', 'yang']), 'yin');
+  assert.equal(lineTypeFromCoins(['yang', 'yang', 'yin']), 'yin');
+  assert.equal(lineTypeFromCoins(['yin', 'yin', 'yin']), 'old-yin');
+  assert.throws(() => lineTypeFromCoins(['yang', 'yin']));
+  assert.throws(() => lineTypeFromCoins(['yang', 'yin', 'heads']));
+});
+
+test('eighteen coin faces resolve into six bottom-up lines', () => {
+  assert.deepEqual(lineTypesFromCoinTosses([
+    'yang', 'yang', 'yang',
+    'yang', 'yin', 'yin',
+    'yang', 'yang', 'yin',
+    'yin', 'yin', 'yin',
+    'yin', 'yang', 'yin',
+    'yin', 'yang', 'yang',
+  ]), ['old-yang', 'yang', 'yin', 'old-yin', 'yang', 'yin']);
+  assert.throws(() => lineTypesFromCoinTosses(Array(17).fill('yin')));
+  assert.throws(() => lineTypesFromCoinTosses([...Array(17).fill('yin'), 'heads']));
 });
 
 test('canonical line names combine position and yin-yang polarity', () => {

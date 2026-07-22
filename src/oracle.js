@@ -72,6 +72,28 @@ export function buildReading(lines) {
   };
 }
 
+export function coinFaceFromUint32(value) {
+  if (!Number.isInteger(value) || value < 0 || value > 0xffffffff) {
+    throw new RangeError('Coin randomness must be an unsigned 32-bit integer.');
+  }
+  return value < 0x80000000 ? 'yin' : 'yang';
+}
+
+export function lineTypeFromCoins(coins) {
+  if (!Array.isArray(coins) || coins.length !== 3 || coins.some(coin => coin !== 'yin' && coin !== 'yang')) {
+    throw new TypeError('A line requires exactly three coin faces: yin or yang.');
+  }
+  const yangCount = coins.filter(coin => coin === 'yang').length;
+  return ['old-yin', 'yang', 'yin', 'old-yang'][yangCount];
+}
+
+export function lineTypesFromCoinTosses(coins) {
+  if (!Array.isArray(coins) || coins.length !== 18 || coins.some(coin => coin !== 'yin' && coin !== 'yang')) {
+    throw new TypeError('A six-line casting requires exactly eighteen coin faces: yin or yang.');
+  }
+  return Array.from({ length: 6 }, (_, index) => lineTypeFromCoins(coins.slice(index * 3, index * 3 + 3)));
+}
+
 export function canonicalLineName(position, type) {
   if (!Number.isInteger(position) || position < 1 || position > 6) {
     throw new RangeError('Line position must be an integer from 1 through 6.');

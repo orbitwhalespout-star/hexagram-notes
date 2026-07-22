@@ -1,11 +1,13 @@
 # 卦笺 · Hexagram Notes
 
-A manual, browser-local notebook for recording six I Ching lines from bottom to top.
+A manual-first, browser-local notebook for recording six I Ching lines from bottom to top, with an optional three-coin casting flow.
 
 ## What it does
 
 - Records each line as `阴`, `阳`, `老阴`, or `老阳`.
 - Enforces bottom-up entry from 初爻 through 上爻.
+- Keeps manual entry as the default and offers a secondary one-button panel that simulates all six lines at once.
+- Gives each of the 18 simulated coin outcomes an independent 50% yin / 50% yang result using browser cryptographic randomness. For each line, three yang become 老阳, one yang becomes 少阳, one yin becomes 少阴, and three yin become 老阴.
 - Resolves the completed primary hexagram in King Wen order.
 - Changes 老阴 to 阳 and 老阳 to 阴 to derive the changed hexagram.
 - Presents 卦辞, 彖, 大象, all six 爻辞, and their 小象 in Chinese or English.
@@ -13,7 +15,7 @@ A manual, browser-local notebook for recording six I Ching lines from bottom to 
 - Keeps the current six-line draft in this browser only.
 - Copies a complete plain-text record to the clipboard.
 
-There is no random casting, account, backend, analytics, or runtime API.
+There is no account, backend, analytics, or runtime API.
 
 ## Classical corpora
 
@@ -50,6 +52,7 @@ This is a static HTML/CSS/JavaScript app with no runtime dependencies.
 ## Privacy and security
 
 - Draft data uses `localStorage` only and remains usable when storage is blocked.
+- Coin outcomes are generated locally with `crypto.getRandomValues`; no toss or reading data is transmitted.
 - No data leaves the browser.
 - Vercel headers enforce a restrictive Content Security Policy, disable unnecessary browser permissions, and block framing.
 
