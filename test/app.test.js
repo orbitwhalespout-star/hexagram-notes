@@ -110,6 +110,7 @@ describe('completed reading experience', { concurrency: false }, () => {
       activeId: document.activeElement.id,
       resultLabel: document.querySelector('#resultTitle').getAttribute('aria-label'),
       readingLive: document.querySelector('#readingText').getAttribute('aria-live'),
+      resultSection: document.querySelector('#readingSectionTab').getAttribute('aria-selected'),
       scrollCalls: window.__scrollCalls,
     }));
 
@@ -125,6 +126,7 @@ describe('completed reading experience', { concurrency: false }, () => {
     assert.equal(state.activeId, 'resultTitle');
     assert.equal(state.resultLabel, '今日卦记。卦成：本卦第 1 卦乾；之卦第 44 卦姤。');
     assert.equal(state.readingLive, null);
+    assert.equal(state.resultSection, 'true');
     assert.deepEqual(state.scrollCalls.map(call => call.id), ['resultTitle']);
     await page.close();
   });
@@ -161,6 +163,7 @@ describe('completed reading experience', { concurrency: false }, () => {
       expanded: document.querySelector('#inspectionToggle').getAttribute('aria-expanded'),
       inspectionHidden: document.querySelector('#completedInspection').hidden,
       castingHidden: document.querySelector('#castingGrid').hidden,
+      resultSection: document.querySelector('#readingSectionTab').getAttribute('aria-selected'),
       activeId: document.activeElement.id,
       scrollCalls: window.__scrollCalls.map(call => call.id),
     }));
@@ -173,6 +176,7 @@ describe('completed reading experience', { concurrency: false }, () => {
       expanded: 'true',
       inspectionHidden: false,
       castingHidden: true,
+      resultSection: 'true',
       activeId: 'resultTitle',
       scrollCalls: ['resultTitle'],
     });
@@ -203,6 +207,87 @@ describe('completed reading experience', { concurrency: false }, () => {
     assert.deepEqual(state.scrollCalls, []);
     assert.equal(state.resultVisible, true);
     await page.close();
+  });
+
+  test('structural analysis is isolated in a separate result tab and leaves canonical reading as default', async () => {
+    const page = await openPage({
+      lines: ['old-yang', 'yin', 'yang', 'yin', 'yang', 'yin'],
+      language: 'zh',
+    });
+    let state = await page.evaluate(() => ({
+      readingSelected: document.querySelector('#readingSectionTab')?.getAttribute('aria-selected'),
+      structureSelected: document.querySelector('#structureSectionTab')?.getAttribute('aria-selected'),
+      readingHidden: document.querySelector('#readingSectionPanel')?.hidden,
+      structureHidden: document.querySelector('#structureSectionPanel')?.hidden,
+      canonicalInsideReading: Boolean(document.querySelector('#readingSectionPanel #readingText')),
+      canonicalInsideStructure: Boolean(document.querySelector('#structureSectionPanel #readingText')),
+    }));
+    assert.deepEqual(state, {
+      readingSelected: 'true',
+      structureSelected: 'false',
+      readingHidden: false,
+      structureHidden: true,
+      canonicalInsideReading: true,
+      canonicalInsideStructure: false,
+    });
+
+    await page.click('#structureSectionTab');
+    state = await page.evaluate(() => ({
+      readingSelected: document.querySelector('#readingSectionTab').getAttribute('aria-selected'),
+      structureSelected: document.querySelector('#structureSectionTab').getAttribute('aria-selected'),
+      readingHidden: document.querySelector('#readingSectionPanel').hidden,
+      structureHidden: document.querySelector('#structureSectionPanel').hidden,
+      activeId: document.activeElement.id,
+      lineNames: [...document.querySelectorAll('.structure-line .structure-line-name')].map(node => node.textContent),
+      correctCount: document.querySelectorAll('.structure-line .is-correct').length,
+      trigramCards: document.querySelectorAll('.trigram-structure-card').length,
+      trigramText: [...document.querySelectorAll('.trigram-structure-card')].map(card => card.textContent).join(' '),
+      correspondences: document.querySelectorAll('.correspondence-item').length,
+      adjacencies: document.querySelectorAll('.adjacency-item').length,
+      derivedCards: document.querySelectorAll('.derived-card').length,
+      nuclear: document.querySelector('#nuclearHexagram')?.textContent,
+      governingNote: document.querySelector('#governingNote')?.textContent,
+      structureLanguage: document.querySelector('#structureSectionPanel').lang,
+    }));
+    assert.equal(state.readingSelected, 'false');
+    assert.equal(state.structureSelected, 'true');
+    assert.equal(state.readingHidden, true);
+    assert.equal(state.structureHidden, false);
+    assert.equal(state.activeId, 'structureSectionTab');
+    assert.deepEqual(state.lineNames, ['上六', '九五', '六四', '九三', '六二', '初九']);
+    assert.equal(state.correctCount, 6);
+    assert.equal(state.trigramCards, 4);
+    assert.match(state.trigramText, /中男/);
+    assert.match(state.trigramText, /中女/);
+    assert.match(state.trigramText, /外部、客體、事情後期/);
+    assert.match(state.trigramText, /內在、主體、事情初期/);
+    assert.equal(state.correspondences, 3);
+    assert.equal(state.adjacencies, 5);
+    assert.ok(state.derivedCards >= 5);
+    assert.match(state.nuclear, /互卦/);
+    assert.match(state.governingNote, /主爻.*不自動判定/);
+    assert.equal(state.structureLanguage, 'zh-Hant');
+
+    await page.keyboard.press('ArrowLeft');
+    state = await page.evaluate(() => ({
+      activeId: document.activeElement.id,
+      readingHidden: document.querySelector('#readingSectionPanel').hidden,
+      structureHidden: document.querySelector('#structureSectionPanel').hidden,
+    }));
+    assert.deepEqual(state, { activeId: 'readingSectionTab', readingHidden: false, structureHidden: true });
+    await page.close();
+  });
+
+  test('pure trigrams display the canonical father and mother family roles', async () => {
+    const page = await openPage({ lines: Array(6).fill('yang'), language: 'zh' });
+    await page.click('#structureSectionTab');
+    assert.match(await page.$eval('.trigram-structure-grid', node => node.textContent), /乾 · 天.*父/s);
+    await page.close();
+
+    const motherPage = await openPage({ lines: Array(6).fill('yin'), language: 'zh' });
+    await motherPage.click('#structureSectionTab');
+    assert.match(await motherPage.$eval('.trigram-structure-grid', node => node.textContent), /坤 · 地.*母/s);
+    await motherPage.close();
   });
 
   test('native Enter and Space toggle the inspection while focus remains on the disclosure', async () => {

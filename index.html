@@ -1,9 +1,9 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-Hans">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="手动记录或用三枚钱逐爻起卦，从下往上完成本卦与之卦，并查阅《周易》卦辞、爻辞、彖与象。">
+  <meta name="description" content="手动记录或用三枚钱逐爻起卦，从下往上完成本卦与之卦，查阅《周易》卦辞、爻辞、彖与象，并以独立页签查看卦象结构。">
   <meta name="theme-color" content="#f2eee4">
   <title>卦笺 · 六爻手记</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
@@ -20,7 +20,7 @@
   <main>
     <section id="entryView" aria-label="六爻记录">
       <div class="casting-grid" id="castingGrid">
-        <section class="draft-card paper-card" aria-labelledby="draftTitle">
+        <section class="draft-card paper-card" aria-label="未完成的六爻記錄">
           <div class="card-heading">
             <div>
               <p class="eyebrow">卦画</p>
@@ -82,7 +82,7 @@
         <button class="secondary-button inspection-toggle" id="inspectionToggle" type="button" aria-controls="completedInspection" aria-expanded="false">查看已录六爻</button>
       </section>
 
-      <section class="completed-inspection paper-card" id="completedInspection" aria-labelledby="completedInspectionTitle" hidden>
+      <section class="completed-inspection paper-card" id="completedInspection" aria-label="已完成的六爻記錄" hidden>
         <div class="card-heading">
           <div>
             <h2 id="completedInspectionTitle">六爻 · 自下而上</h2>
@@ -108,19 +108,30 @@
           </div>
         </div>
 
-        <div class="hexagram-summary-grid" id="summaryGrid"></div>
-
-        <div class="reading-toolbar">
-          <div class="reading-switch" id="readingSwitch" role="tablist" aria-label="选择本卦或之卦">
-            <button type="button" id="primaryTab" role="tab" aria-selected="true" aria-controls="readingText">本卦原文</button>
-            <button type="button" id="changedTab" role="tab" aria-selected="false" aria-controls="readingText">之卦原文</button>
-          </div>
-          <div class="language-switch" role="group" aria-label="切换经典文本语言 / Switch source text language">
-            <button type="button" id="chineseButton" aria-pressed="true">中文</button>
-            <button type="button" id="englishButton" aria-pressed="false">English</button>
-          </div>
+        <div class="result-section-tabs" id="resultSectionTabs" role="tablist" aria-label="選擇解讀方式">
+          <button type="button" id="readingSectionTab" role="tab" aria-selected="true" aria-controls="readingSectionPanel">卦辭爻辭</button>
+          <button type="button" id="structureSectionTab" role="tab" aria-selected="false" aria-controls="structureSectionPanel" tabindex="-1">卦象結構</button>
         </div>
-        <article class="reading-text paper-card" id="readingText" role="tabpanel"></article>
+
+        <section id="readingSectionPanel" role="tabpanel" aria-labelledby="readingSectionTab">
+          <div class="hexagram-summary-grid" id="summaryGrid"></div>
+
+          <div class="reading-toolbar">
+            <div class="reading-switch" id="readingSwitch" role="tablist" aria-label="选择本卦或之卦">
+              <button type="button" id="primaryTab" role="tab" aria-selected="true" aria-controls="readingText">本卦原文</button>
+              <button type="button" id="changedTab" role="tab" aria-selected="false" aria-controls="readingText">之卦原文</button>
+            </div>
+            <div class="language-switch" role="group" aria-label="切换经典文本语言 / Switch source text language">
+              <button type="button" id="chineseButton" aria-pressed="true">中文</button>
+              <button type="button" id="englishButton" aria-pressed="false">English</button>
+            </div>
+          </div>
+          <article class="reading-text paper-card" id="readingText" role="tabpanel"></article>
+        </section>
+
+        <section class="structure-panel" id="structureSectionPanel" role="tabpanel" aria-labelledby="structureSectionTab" lang="zh-Hant" hidden>
+          <div id="structureContent"></div>
+        </section>
         <p class="copy-status" id="copyStatus" role="status" aria-live="polite"></p>
       </section>
     </section>

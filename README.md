@@ -11,6 +11,8 @@ A manual-first, browser-local notebook for recording six I Ching lines from bott
 - Resolves the completed primary hexagram in King Wen order.
 - Changes 老阴 to 阳 and 老阳 to 阴 to derive the changed hexagram.
 - Presents 卦辞, 彖, 大象, all six 爻辞, and their 小象 in Chinese or English.
+- Keeps that canonical reading as the default result tab and places deterministic structural analysis in a separate `卦象結構` tab: line position, correctness and centrality, Three Talents, correspondence and adjacency, primary and nuclear trigrams, constituting trigram lines, changed/nuclear/reversed/opposite/swapped hexagrams, and the King Wen sequence pair.
+- Labels structural facts as reference rather than fortune verdicts. Governing lines, trigram interaction judgments, and auspiciousness are not inferred automatically because their treatment varies by school and commentator.
 - Preserves 用九 and 用六 for 乾 and 坤.
 - Keeps the current six-line draft in this browser only.
 - Names completed primary and changed hexagrams immediately; fresh completions keep the six recorded lines open, while restored completions collapse them behind an accessible disclosure so the reading stays near the top.
