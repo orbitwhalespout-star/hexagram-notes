@@ -1,5 +1,6 @@
 import { addLine, buildReading, canonicalLineName, coinFaceFromUint32, LINE_TYPES, lineLabel, lineTypesFromCoinTosses, removeLastLine } from './oracle.js';
 import { HEXAGRAMS_EN } from './hexagrams-en.js';
+import { renderStructureContent } from './structure-view.js';
 
 const STORAGE_KEY = 'hexagram-notes-draft-v1';
 const SCROLL_BEHAVIOR = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
@@ -47,6 +48,12 @@ const completedClearButton = document.querySelector('#completedClearButton');
 const resultView = document.querySelector('#resultView');
 const resultTitle = document.querySelector('#resultTitle');
 const summaryGrid = document.querySelector('#summaryGrid');
+const resultSectionTabs = document.querySelector('#resultSectionTabs');
+const readingSectionTab = document.querySelector('#readingSectionTab');
+const structureSectionTab = document.querySelector('#structureSectionTab');
+const readingSectionPanel = document.querySelector('#readingSectionPanel');
+const structureSectionPanel = document.querySelector('#structureSectionPanel');
+const structureContent = document.querySelector('#structureContent');
 const primaryTab = document.querySelector('#primaryTab');
 const changedTab = document.querySelector('#changedTab');
 const chineseButton = document.querySelector('#chineseButton');
@@ -60,6 +67,7 @@ const newReadingButton = document.querySelector('#newReadingButton');
 let lines = [];
 let reading = null;
 let activeText = 'primary';
+let activeResultSection = 'reading';
 let textLanguage = 'zh';
 let entryMode = 'manual';
 let inspectionExpanded = false;
@@ -343,15 +351,29 @@ function renderReadingText(kind) {
   readingText.replaceChildren(header, guaci, tuan, xiang, lineSection, source);
 }
 
+function renderResultSection(section) {
+  activeResultSection = section === 'structure' ? 'structure' : 'reading';
+  const showReading = activeResultSection === 'reading';
+  readingSectionTab.setAttribute('aria-selected', String(showReading));
+  structureSectionTab.setAttribute('aria-selected', String(!showReading));
+  readingSectionTab.tabIndex = showReading ? 0 : -1;
+  structureSectionTab.tabIndex = showReading ? -1 : 0;
+  readingSectionPanel.hidden = !showReading;
+  structureSectionPanel.hidden = showReading;
+}
+
 function renderResult({ scroll = false } = {}) {
   if (!reading) {
     resultView.hidden = true;
     resultTitle.removeAttribute('aria-label');
+    structureContent.replaceChildren();
     return;
   }
   changedTab.hidden = !reading.changed;
   renderSummaries();
   renderReadingText(reading.changed && activeText === 'changed' ? 'changed' : 'primary');
+  renderStructureContent(structureContent, reading.lineTypes);
+  renderResultSection(activeResultSection);
   resultView.hidden = false;
   if (scroll) {
     resultTitle.focus({ preventScroll: true });
@@ -371,6 +393,7 @@ function renderAll({ scroll = false, persist = true } = {}) {
 function addSelectedLine(type) {
   lines = addLine(lines, type);
   activeText = 'primary';
+  activeResultSection = 'reading';
   if (lines.length === 6) inspectionExpanded = true;
   renderAll({ scroll: lines.length === 6 });
   if (lines.length < 6) document.querySelector(`[data-line-type="${type}"]`).focus({ preventScroll: true });
@@ -380,6 +403,7 @@ function resetReading() {
   lines = [];
   reading = null;
   activeText = 'primary';
+  activeResultSection = 'reading';
   entryMode = 'manual';
   inspectionExpanded = false;
   copyStatus.textContent = '';
@@ -486,6 +510,7 @@ function castSixLines() {
   const coinFaces = Array.from({ length: 18 }, randomCoinFace);
   lines = lineTypesFromCoinTosses(coinFaces);
   activeText = 'primary';
+  activeResultSection = 'reading';
   entryMode = 'manual';
   inspectionExpanded = true;
   copyStatus.textContent = '';
@@ -500,6 +525,7 @@ function undoLine() {
   const removedType = lines.at(-1);
   lines = removeLastLine(lines);
   activeText = 'primary';
+  activeResultSection = 'reading';
   inspectionExpanded = false;
   copyStatus.textContent = '';
   renderAll();
@@ -510,6 +536,7 @@ function clearLines() {
   if (!window.confirm('清空当前六爻记录？')) return;
   lines = [];
   activeText = 'primary';
+  activeResultSection = 'reading';
   inspectionExpanded = false;
   copyStatus.textContent = '';
   renderAll();
@@ -523,6 +550,16 @@ completedClearButton.addEventListener('click', clearLines);
 inspectionToggle.addEventListener('click', () => {
   inspectionExpanded = !inspectionExpanded;
   renderCompletedState();
+});
+readingSectionTab.addEventListener('click', () => renderResultSection('reading'));
+structureSectionTab.addEventListener('click', () => renderResultSection('structure'));
+resultSectionTabs.addEventListener('keydown', event => {
+  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+  event.preventDefault();
+  const showStructure = event.key === 'End'
+    || ((event.key === 'ArrowLeft' || event.key === 'ArrowRight') && activeResultSection === 'reading');
+  renderResultSection(showStructure ? 'structure' : 'reading');
+  (showStructure ? structureSectionTab : readingSectionTab).focus();
 });
 primaryTab.addEventListener('click', () => renderReadingText('primary'));
 changedTab.addEventListener('click', () => renderReadingText('changed'));
